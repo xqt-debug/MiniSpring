@@ -3,7 +3,7 @@ package edu.whu.minispring.core.scope;
 import java.util.function.Supplier;
 
 /**
- * Prototype scope strategy: creates a brand-new instance on every request without caching.
+ * 原型作用域策略：每次请求均调用工厂创建全新实例，不做缓存。
  */
 public class PrototypeScope implements Scope {
     @Override
@@ -13,6 +13,6 @@ public class PrototypeScope implements Scope {
 
     @Override
     public void clear() {
-        // Prototype scope maintains no cache.
+        // 原型作用域不持有实例缓存，无需清理
     }
 }

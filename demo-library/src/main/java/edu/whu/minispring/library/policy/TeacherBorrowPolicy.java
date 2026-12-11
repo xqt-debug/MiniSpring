@@ -3,7 +3,7 @@ package edu.whu.minispring.library.policy;
 import edu.whu.minispring.library.model.BorrowerRole;
 
 /**
- * Teacher borrowing strategy: 30 days.
+ * 教师借阅策略：借期 30 天。
  */
 public class TeacherBorrowPolicy implements BorrowPolicy {
     public TeacherBorrowPolicy() {

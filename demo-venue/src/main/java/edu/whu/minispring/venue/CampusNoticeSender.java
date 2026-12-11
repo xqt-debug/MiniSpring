@@ -1,11 +1,10 @@
 package edu.whu.minispring.venue;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /**
- * Simulated campus internal notice sender.
+ * 校内消息模拟通知实现。
  */
 public class CampusNoticeSender implements NoticeSender {
     private final List<NoticeRecord> sentRecords = new ArrayList<>();
@@ -20,6 +19,6 @@ public class CampusNoticeSender implements NoticeSender {
 
     @Override
     public List<NoticeRecord> getSentRecords() {
-        return Collections.unmodifiableList(new ArrayList<>(sentRecords));
+        return List.copyOf(sentRecords);
     }
 }

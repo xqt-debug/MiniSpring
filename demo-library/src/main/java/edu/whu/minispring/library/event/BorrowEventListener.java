@@ -1,7 +1,7 @@
 package edu.whu.minispring.library.event;
 
 /**
- * GoF Observer interface reacting to successful borrow events.
+ * 借阅成功事件监听器接口（观察者模式）。
  */
 public interface BorrowEventListener {
     void onBorrowSucceeded(BorrowSucceededEvent event);

@@ -5,7 +5,7 @@ import java.lang.reflect.Method;
 import java.util.List;
 
 /**
- * Per-call invocation context that advances through interceptors sequentially via proceed().
+ * 默认方法调用上下文（每次代理调用新建一个实例），按顺序推进拦截器链并最终执行目标方法一次。
  */
 public class DefaultMethodInvocation implements MethodInvocation {
     private final Object target;
@@ -43,12 +43,12 @@ public class DefaultMethodInvocation implements MethodInvocation {
     @Override
     public Object proceed() throws Throwable {
         if (currentIndex < interceptors.size()) {
-            MethodInterceptor interceptor = interceptors.get(currentIndex++);
-            return interceptor.invoke(this);
+            return interceptors.get(currentIndex++).invoke(this);
         }
         try {
             return targetMethod.invoke(target, arguments);
         } catch (InvocationTargetException ex) {
+            // 拆包反射异常，保证业务原始异常原样向调用方传播
             throw ex.getTargetException();
         }
     }

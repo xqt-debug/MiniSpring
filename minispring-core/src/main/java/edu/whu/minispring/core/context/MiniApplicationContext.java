@@ -16,8 +16,8 @@ import edu.whu.minispring.core.metrics.MetricsBeanFactory;
 import java.util.Objects;
 
 /**
- * Facade providing a unified entry point to register beans, start the container,
- * retrieve managed beans (through MetricsBeanFactory), inspect stats, and close cleanly.
+ * MiniSpring 容器统一外观（外观模式），协调注册表、核心工厂、访问统计装饰器与生命周期。
+ * 实现 AutoCloseable，支持 try-with-resources 自动关闭。
  */
 public class MiniApplicationContext implements AutoCloseable {
     private final BeanDefinitionRegistry registry;
@@ -31,7 +31,7 @@ public class MiniApplicationContext implements AutoCloseable {
     }
 
     public MiniApplicationContext(TraceRecorder traceRecorder) {
-        this.traceRecorder = Objects.requireNonNull(traceRecorder, "TraceRecorder must not be null");
+        this.traceRecorder = Objects.requireNonNull(traceRecorder, "TraceRecorder 不能为空");
         this.registry = new DefaultBeanDefinitionRegistry();
         this.defaultBeanFactory = new DefaultBeanFactory(
                 registry,
@@ -41,18 +41,18 @@ public class MiniApplicationContext implements AutoCloseable {
         this.metricsBeanFactory = new MetricsBeanFactory(defaultBeanFactory);
     }
 
+    /** 仅允许在 NEW 状态显式注册 Bean 定义，此时不会实例化对象。 */
     public void register(String name, Class<?> beanClass, ScopeType scopeType) {
         if (state != ContainerState.NEW) {
-            throw new ContainerStateException(
-                    "Cannot register bean '" + name + "' when container state is " + state);
+            throw new ContainerStateException("当前容器状态为 " + state + "，不允许注册 Bean: '" + name + "'");
         }
         registry.registerBeanDefinition(name, new BeanDefinition(name, beanClass, scopeType));
     }
 
+    /** 启动容器（NEW -> RUNNING），启动后按需创建 Bean。 */
     public void start() {
         if (state != ContainerState.NEW) {
-            throw new ContainerStateException(
-                    "Cannot start container from state " + state);
+            throw new ContainerStateException("当前容器状态为 " + state + "，无法启动");
         }
         state = ContainerState.RUNNING;
     }
@@ -84,6 +84,7 @@ public class MiniApplicationContext implements AutoCloseable {
         return state;
     }
 
+    /** 幂等关闭容器：按单例初始化逆序执行 @Destroy 并清空缓存，重复调用不会重复释放。 */
     @Override
     public void close() {
         if (state == ContainerState.CLOSED) {
@@ -95,8 +96,7 @@ public class MiniApplicationContext implements AutoCloseable {
 
     private void ensureRunning() {
         if (state != ContainerState.RUNNING) {
-            throw new ContainerStateException(
-                    "Container is not RUNNING (current state: " + state + ")");
+            throw new ContainerStateException("容器未处于 RUNNING 状态（当前状态: " + state + "）");
         }
     }
 }

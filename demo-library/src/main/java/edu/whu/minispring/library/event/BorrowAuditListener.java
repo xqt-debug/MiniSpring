@@ -1,11 +1,10 @@
 package edu.whu.minispring.library.event;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /**
- * Listener that records an in-memory audit log entry on each successful borrow.
+ * 借阅成功审计监听器：在内存中记录每次成功借阅的审计条目。
  */
 public class BorrowAuditListener implements BorrowEventListener {
     private final List<String> auditLogs = new ArrayList<>();
@@ -20,6 +19,6 @@ public class BorrowAuditListener implements BorrowEventListener {
     }
 
     public List<String> getAuditLogs() {
-        return Collections.unmodifiableList(new ArrayList<>(auditLogs));
+        return List.copyOf(auditLogs);
     }
 }

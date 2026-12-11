@@ -1,11 +1,10 @@
 package edu.whu.minispring.core.aop;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /**
- * Records observable AOP interceptor trace events for verification without relying on stdout.
+ * 可观察的 AOP 拦截轨迹记录器，便于自动化测试断言执行顺序，避免仅依赖控制台打印。
  */
 public class TraceRecorder {
     private final List<String> events = new ArrayList<>();
@@ -20,11 +19,11 @@ public class TraceRecorder {
     }
 
     public List<String> getEvents() {
-        return Collections.unmodifiableList(new ArrayList<>(events));
+        return List.copyOf(events);
     }
 
     public List<Long> getRecordedDurationsNanos() {
-        return Collections.unmodifiableList(new ArrayList<>(recordedDurationsNanos));
+        return List.copyOf(recordedDurationsNanos);
     }
 
     public void clear() {

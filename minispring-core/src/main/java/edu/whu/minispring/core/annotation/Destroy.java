@@ -7,7 +7,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marks a public no-arg void method as a singleton destruction callback.
+ * 标注在 public 无参 void 方法上，在容器关闭时按初始化逆序清理已成功初始化的单例目标。
  */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)

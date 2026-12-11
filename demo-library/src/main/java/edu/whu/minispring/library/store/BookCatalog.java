@@ -6,7 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * In-memory catalog storing Book domain objects by bookId.
+ * 内存图书目录，按图书编号管理 Book 实例。
  */
 public class BookCatalog {
     private final Map<String, Book> books = new LinkedHashMap<>();
@@ -21,7 +21,7 @@ public class BookCatalog {
     public Book findRequired(String bookId) {
         Book book = books.get(bookId);
         if (book == null) {
-            throw new IllegalArgumentException("Book not found: " + bookId);
+            throw new IllegalArgumentException("未找到编号对应的图书: " + bookId);
         }
         return book;
     }

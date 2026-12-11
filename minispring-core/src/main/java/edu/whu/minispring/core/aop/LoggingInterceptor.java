@@ -1,7 +1,7 @@
 package edu.whu.minispring.core.aop;
 
 /**
- * Outer interceptor recording method entry and exit (including on exceptions via finally).
+ * 外层日志拦截器：进入时记录 log-enter，退出时通过 finally 保障必然记录 log-exit。
  */
 public class LoggingInterceptor implements MethodInterceptor {
     private final TraceRecorder recorder;

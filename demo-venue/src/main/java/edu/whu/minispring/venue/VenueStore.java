@@ -1,11 +1,10 @@
 package edu.whu.minispring.venue;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /**
- * In-memory store for venue registration records ("activityId:room").
+ * 场地登记记录内存存储器，每条记录格式为“活动编号:场地名称”。
  */
 public class VenueStore {
     private final List<String> records = new ArrayList<>();
@@ -18,7 +17,7 @@ public class VenueStore {
     }
 
     public List<String> getRecords() {
-        return Collections.unmodifiableList(new ArrayList<>(records));
+        return List.copyOf(records);
     }
 
     public int count() {

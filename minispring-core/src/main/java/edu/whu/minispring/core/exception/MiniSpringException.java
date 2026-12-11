@@ -1,7 +1,7 @@
 package edu.whu.minispring.core.exception;
 
 /**
- * Base runtime exception for all MiniSpring framework errors.
+ * MiniSpring 框架所有运行时异常的基类。
  */
 public class MiniSpringException extends RuntimeException {
     public MiniSpringException(String message) {

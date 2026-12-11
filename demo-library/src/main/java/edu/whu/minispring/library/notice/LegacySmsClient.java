@@ -1,12 +1,10 @@
 package edu.whu.minispring.library.notice;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /**
- * Third-party simulated SMS client whose class declaration and public pushText signature
- * must remain unchanged.
+ * 不可修改类声明与公开方法签名的第三方模拟短信客户端。
  */
 public final class LegacySmsClient {
     private final List<SentNotice> pushedMessages = new ArrayList<>();
@@ -21,11 +19,12 @@ public final class LegacySmsClient {
         return gatewayAvailable;
     }
 
+    /** 仅供测试切换模拟网关可用状态，以验证返回 false 时的异常映射。 */
     public void setGatewayAvailable(boolean gatewayAvailable) {
         this.gatewayAvailable = gatewayAvailable;
     }
 
     public List<SentNotice> getPushedMessages() {
-        return Collections.unmodifiableList(new ArrayList<>(pushedMessages));
+        return List.copyOf(pushedMessages);
     }
 }

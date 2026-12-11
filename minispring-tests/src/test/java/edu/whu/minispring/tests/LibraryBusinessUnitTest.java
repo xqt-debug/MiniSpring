@@ -24,12 +24,12 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Pure business unit tests for demo-library covering T15, T16, and T17 (L01-L05, L08).
+ * 图书借阅纯业务单元测试，覆盖 T15、T16、T17（对应业务场景 L01–L05、L08）。
  */
 class LibraryBusinessUnitTest {
 
     @Test
-    @DisplayName("T15: Borrow policies (14/30 days), book state transitions, and rejection invariants")
+    @DisplayName("T15：学生 14 天/教师 30 天借期、图书状态机转换及拒绝操作不变式")
     void t15_policiesAndStateTransitions() {
         BookCatalog catalog = new BookCatalog();
         catalog.addBook(Book.available("B-1", "Design Patterns"));
@@ -41,31 +41,31 @@ class LibraryBusinessUnitTest {
         BorrowEventPublisher publisher = new BorrowEventPublisher();
         StandardBorrowWorkflow workflow = new StandardBorrowWorkflow(catalog, router, store, publisher);
 
-        // L01: Student borrows AVAILABLE -> 14 days, BORROWED
+        // L01：学生借可借图书 -> 14 天、状态变为 BORROWED
         BorrowRecord r1 = workflow.execute(new BorrowRequest("stu-1", BorrowerRole.STUDENT, "B-1"));
         assertEquals(14, r1.borrowDays());
         assertEquals(BookStatus.BORROWED, catalog.findRequired("B-1").getStatus());
         assertEquals(1, store.count());
 
-        // L02: Teacher borrows AVAILABLE -> 30 days, BORROWED
+        // L02：教师借可借图书 -> 30 天、状态变为 BORROWED
         BorrowRecord r2 = workflow.execute(new BorrowRequest("tea-1", BorrowerRole.TEACHER, "B-2"));
         assertEquals(30, r2.borrowDays());
         assertEquals(BookStatus.BORROWED, catalog.findRequired("B-2").getStatus());
         assertEquals(2, store.count());
 
-        // L03: Borrowing BORROWED book rejected; status and record count unchanged
+        // L03：重复借阅已借出图书被拒绝，状态与记录数不变
         assertThrows(IllegalStateException.class,
                 () -> workflow.execute(new BorrowRequest("stu-2", BorrowerRole.STUDENT, "B-1")));
         assertEquals(BookStatus.BORROWED, catalog.findRequired("B-1").getStatus());
         assertEquals(2, store.count());
 
-        // L04: Borrowing MAINTENANCE book rejected; status and record count unchanged
+        // L04：借阅维修中图书被拒绝，状态与记录数不变
         assertThrows(IllegalStateException.class,
                 () -> workflow.execute(new BorrowRequest("stu-2", BorrowerRole.STUDENT, "B-3")));
         assertEquals(BookStatus.MAINTENANCE, catalog.findRequired("B-3").getStatus());
         assertEquals(2, store.count());
 
-        // L05: Return BORROWED -> AVAILABLE, then re-borrowable; return AVAILABLE/MAINTENANCE rejected
+        // L05：归还 BORROWED 恢复 AVAILABLE 且可再次借阅；非 BORROWED 归还被拒绝
         catalog.findRequired("B-1").returnBook();
         assertEquals(BookStatus.AVAILABLE, catalog.findRequired("B-1").getStatus());
         assertThrows(IllegalStateException.class, () -> catalog.findRequired("B-1").returnBook());
@@ -77,7 +77,7 @@ class LibraryBusinessUnitTest {
     }
 
     @Test
-    @DisplayName("T16: BorrowSucceededEvent triggers notice and audit listeners once on success, zero on failure")
+    @DisplayName("T16：借阅成功事件触发通知与审计监听器各一次；借阅失败均不触发")
     void t16_observerEventDispatch() {
         BookCatalog catalog = new BookCatalog();
         catalog.addBook(Book.available("B-10", "Java Concurrency"));
@@ -95,13 +95,13 @@ class LibraryBusinessUnitTest {
 
         StandardBorrowWorkflow workflow = new StandardBorrowWorkflow(catalog, router, store, publisher);
 
-        // Success -> both listeners receive 1 event
+        // 借阅成功：两个监听器各收到 1 次事件
         workflow.execute(new BorrowRequest("stu-9", BorrowerRole.STUDENT, "B-10"));
         assertEquals(1, noticeListener.getReceivedCount());
         assertEquals(1, emailSender.getSentNotices().size());
         assertEquals(1, auditListener.getAuditLogs().size());
 
-        // Failure -> neither listener receives any new event
+        // 借阅失败：监听器计数均不增加
         assertThrows(IllegalStateException.class,
                 () -> workflow.execute(new BorrowRequest("stu-9", BorrowerRole.STUDENT, "B-11")));
         assertEquals(1, noticeListener.getReceivedCount());
@@ -110,18 +110,18 @@ class LibraryBusinessUnitTest {
     }
 
     @Test
-    @DisplayName("T17: SmsNoticeAdapter delegates to LegacySmsClient and maps true/false correctly (L08)")
+    @DisplayName("T17：SmsNoticeAdapter 适配 LegacySmsClient，正确映射成功与 false 失败异常（L08）")
     void t17_smsNoticeAdapterSuccessAndFailure() {
         LegacySmsClient legacyClient = new LegacySmsClient();
         SmsNoticeAdapter adapter = new SmsNoticeAdapter(legacyClient);
 
-        // Success path
+        // 成功路径
         adapter.send("13800138000", "借阅成功通知");
         assertEquals(1, legacyClient.getPushedMessages().size());
         assertEquals("13800138000", legacyClient.getPushedMessages().get(0).recipient());
         assertEquals("借阅成功通知", legacyClient.getPushedMessages().get(0).message());
 
-        // Failure path: pushText returns false -> NoticeDeliveryException
+        // 失败路径：pushText 返回 false 映射为 NoticeDeliveryException
         legacyClient.setGatewayAvailable(false);
         NoticeDeliveryException ex = assertThrows(
                 NoticeDeliveryException.class,

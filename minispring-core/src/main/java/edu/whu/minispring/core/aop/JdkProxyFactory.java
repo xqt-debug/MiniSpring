@@ -6,13 +6,14 @@ import edu.whu.minispring.core.exception.BeanCreationException;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
+import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
 /**
- * JDK interface-based dynamic proxy factory.
- * Applies a fixed interceptor chain: LoggingInterceptor (outer) -> TimingInterceptor (inner) -> target.
+ * 基于接口的 JDK 动态代理工厂。
+ * 固定拦截器链顺序：LoggingInterceptor（外层）-> TimingInterceptor（内层）-> 目标方法。
  */
 public class JdkProxyFactory implements ProxyFactory {
     private final List<MethodInterceptor> interceptors;
@@ -33,34 +34,35 @@ public class JdkProxyFactory implements ProxyFactory {
         Class<?>[] interfaces = collectAllInterfaces(targetClass);
         if (interfaces.length == 0) {
             throw new BeanCreationException(
-                    "Bean '" + beanName + "' of class " + targetClass.getName()
-                            + " has @Monitored methods but implements no interfaces; "
-                            + "JDK dynamic proxy requires at least one interface.");
+                    "Bean '" + beanName + "'（类型 " + targetClass.getName()
+                            + "）标注了 @Monitored 但未实现任何接口（implements no interfaces），JDK 动态代理无法增强");
         }
         return Proxy.newProxyInstance(
                 targetClass.getClassLoader(),
                 interfaces,
-                (proxy, method, args) -> {
-                    if (method.getDeclaringClass() == Object.class) {
-                        try {
-                            return method.invoke(target, args);
-                        } catch (InvocationTargetException ex) {
-                            throw ex.getTargetException();
-                        }
-                    }
-                    Method implMethod = targetClass.getMethod(method.getName(), method.getParameterTypes());
-                    if (implMethod.isAnnotationPresent(Monitored.class)) {
-                        DefaultMethodInvocation invocation =
-                                new DefaultMethodInvocation(target, implMethod, args, interceptors);
-                        return invocation.proceed();
-                    }
-                    try {
-                        return implMethod.invoke(target, args);
-                    } catch (InvocationTargetException ex) {
-                        throw ex.getTargetException();
-                    }
-                }
+                (proxy, method, args) -> handleInvocation(target, targetClass, method, args)
         );
+    }
+
+    private Object handleInvocation(Object target, Class<?> targetClass, Method method, Object[] args)
+            throws Throwable {
+        // Object 通用方法（equals/hashCode/toString）直接转发，不进入拦截器链
+        if (method.getDeclaringClass() == Object.class) {
+            return invokeDirect(method, target, args);
+        }
+        Method implMethod = targetClass.getMethod(method.getName(), method.getParameterTypes());
+        if (implMethod.isAnnotationPresent(Monitored.class)) {
+            return new DefaultMethodInvocation(target, implMethod, args, interceptors).proceed();
+        }
+        return invokeDirect(implMethod, target, args);
+    }
+
+    private Object invokeDirect(Method method, Object target, Object[] args) throws Throwable {
+        try {
+            return method.invoke(target, args);
+        } catch (InvocationTargetException ex) {
+            throw ex.getTargetException();
+        }
     }
 
     private boolean hasMonitoredPublicMethod(Class<?> targetClass) {
@@ -74,12 +76,8 @@ public class JdkProxyFactory implements ProxyFactory {
 
     private Class<?>[] collectAllInterfaces(Class<?> targetClass) {
         Set<Class<?>> interfaces = new LinkedHashSet<>();
-        Class<?> current = targetClass;
-        while (current != null && current != Object.class) {
-            for (Class<?> iface : current.getInterfaces()) {
-                interfaces.add(iface);
-            }
-            current = current.getSuperclass();
+        for (Class<?> current = targetClass; current != null && current != Object.class; current = current.getSuperclass()) {
+            Collections.addAll(interfaces, current.getInterfaces());
         }
         return interfaces.toArray(new Class<?>[0]);
     }

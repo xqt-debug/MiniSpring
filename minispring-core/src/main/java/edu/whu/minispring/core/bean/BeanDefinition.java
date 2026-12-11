@@ -3,7 +3,7 @@ package edu.whu.minispring.core.bean;
 import java.util.Objects;
 
 /**
- * Immutable metadata describing a registered bean without instantiating it.
+ * 不可变的 Bean 定义元数据，只描述名称、实现类与作用域，不负责实例化对象。
  */
 public final class BeanDefinition {
     private final String name;
@@ -11,9 +11,9 @@ public final class BeanDefinition {
     private final ScopeType scopeType;
 
     public BeanDefinition(String name, Class<?> beanClass, ScopeType scopeType) {
-        this.name = Objects.requireNonNull(name, "Bean name must not be null");
-        this.beanClass = Objects.requireNonNull(beanClass, "Bean class must not be null");
-        this.scopeType = Objects.requireNonNull(scopeType, "Scope type must not be null");
+        this.name = Objects.requireNonNull(name, "Bean 名称不能为空");
+        this.beanClass = Objects.requireNonNull(beanClass, "Bean 类型不能为空");
+        this.scopeType = Objects.requireNonNull(scopeType, "Bean 作用域不能为空");
     }
 
     public String getName() {

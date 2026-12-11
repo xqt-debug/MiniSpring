@@ -21,7 +21,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Framework core unit tests covering T01 through T08.
+ * 框架核心单元测试，覆盖用例 T01 至 T08。
  */
 class MiniSpringCoreTest {
 
@@ -190,7 +190,7 @@ class MiniSpringCoreTest {
     }
 
     @Test
-    @DisplayName("T01: Register bean and retrieve by name and interface type")
+    @DisplayName("T01：显式注册 Bean 后可按名称和业务接口类型正确获取")
     void t01_registerAndLookupByNameAndType() {
         try (MiniApplicationContext ctx = new MiniApplicationContext()) {
             ctx.register("greeter", SimpleGreeter.class, ScopeType.SINGLETON);
@@ -206,7 +206,7 @@ class MiniSpringCoreTest {
     }
 
     @Test
-    @DisplayName("T02: Singleton returns same reference with single constructor and @Init invocation")
+    @DisplayName("T02：singleton 两次获取返回同一引用，构造与 @Init 仅执行一次")
     void t02_singletonIdentityAndSingleInit() {
         try (MiniApplicationContext ctx = new MiniApplicationContext()) {
             ctx.register("tracked", TrackedSingleton.class, ScopeType.SINGLETON);
@@ -222,7 +222,7 @@ class MiniSpringCoreTest {
     }
 
     @Test
-    @DisplayName("T03: Prototype returns distinct instances, each initialized, not auto-destroyed")
+    @DisplayName("T03：prototype 两次获取不同实例，各自执行 @Init 且容器关闭时不自动销毁")
     void t03_prototypeDistinctInstancesAndInit() {
         try (MiniApplicationContext ctx = new MiniApplicationContext()) {
             ctx.register("proto", TrackedPrototype.class, ScopeType.PROTOTYPE);
@@ -238,7 +238,7 @@ class MiniSpringCoreTest {
     }
 
     @Test
-    @DisplayName("T04: Constructor DI resolves A(B) and reuses singleton B")
+    @DisplayName("T04：构造器依赖 A(B) 正确解析并按单例规则复用 B")
     void t04_constructorInjectionAndSingletonReuse() {
         try (MiniApplicationContext ctx = new MiniApplicationContext()) {
             ctx.register("depB", DependencyB.class, ScopeType.SINGLETON);
@@ -254,7 +254,7 @@ class MiniSpringCoreTest {
     }
 
     @Test
-    @DisplayName("T05: Ambiguous candidates without @Qualifier fail clearly")
+    @DisplayName("T05：存在多个同类型候选且无 @Qualifier 时报告歧义")
     void t05_ambiguousCandidatesWithoutQualifier() {
         try (MiniApplicationContext ctx = new MiniApplicationContext()) {
             ctx.register("alphaChannel", AlphaChannel.class, ScopeType.SINGLETON);
@@ -268,7 +268,7 @@ class MiniSpringCoreTest {
     }
 
     @Test
-    @DisplayName("T06: @Qualifier selects exact bean; missing name or type mismatch fails")
+    @DisplayName("T06：@Qualifier 精确限定成功；名称不存在或类型不兼容时明确失败")
     void t06_qualifierSelectionAndFailures() {
         try (MiniApplicationContext ctx = new MiniApplicationContext()) {
             ctx.register("alphaChannel", AlphaChannel.class, ScopeType.SINGLETON);
@@ -288,7 +288,7 @@ class MiniSpringCoreTest {
     }
 
     @Test
-    @DisplayName("T07: Circular dependency A->B->A reports full cycle path and resets creation state")
+    @DisplayName("T07：检测到 A->B->A 循环依赖时展示完整路径，并正确复位创建标记")
     void t07_circularDependencyDetectionAndReset() {
         try (MiniApplicationContext ctx = new MiniApplicationContext()) {
             ctx.register("cycleA", CycleA.class, ScopeType.SINGLETON);
@@ -299,33 +299,33 @@ class MiniSpringCoreTest {
             CircularDependencyException ex = assertThrows(
                     CircularDependencyException.class, () -> ctx.getBean("cycleA"));
             assertTrue(ex.getMessage().contains("cycleA -> cycleB -> cycleA"),
-                    "Expected full cycle path in message, got: " + ex.getMessage());
+                    "异常信息应包含完整循环路径，实际为: " + ex.getMessage());
             assertEquals(List.of("cycleA", "cycleB", "cycleA"), ex.getCyclePath());
 
-            // Creation state must be reset: independent bean still works, and cycleA was not cached
+            // 复位后无关 Bean 仍可正常创建，且失败的 cycleA 未进入缓存
             assertEquals("hello", ctx.getBean(Greeter.class).greet());
             assertThrows(CircularDependencyException.class, () -> ctx.getBean("cycleA"));
         }
     }
 
     @Test
-    @DisplayName("T08: @Init/@Destroy counts, reverse order cleanup despite exception, idempotent close")
+    @DisplayName("T08：@Init/@Destroy 逆序清理、单项销毁异常隔离以及重复 close 幂等")
     void t08_lifecycleOrderErrorIsolationAndIdempotentClose() {
         MiniApplicationContext ctx = new MiniApplicationContext();
         ctx.register("first", LifecycleFirst.class, ScopeType.SINGLETON);
         ctx.register("second", LifecycleSecond.class, ScopeType.SINGLETON);
         ctx.start();
 
-        // Getting second initializes first first, then second
+        // 获取 second 会先初始化依赖 first，再初始化 second
         ctx.getBean("second");
         assertEquals(List.of("init:first", "init:second"), LIFECYCLE_LOG);
 
-        // close() destroys in reverse order (second then first); second throws, first STILL runs
+        // 关闭时按逆序先销毁 second（抛异常），仍继续销毁 first 并最终汇总报错
         MiniSpringException destroyEx = assertThrows(MiniSpringException.class, ctx::close);
         assertTrue(destroyEx.getMessage().contains("simulated destroy failure in second"));
         assertEquals(List.of("init:first", "init:second", "destroy:second", "destroy:first"), LIFECYCLE_LOG);
 
-        // Calling close() a second time is a no-op
+        // 重复调用 close() 为幂等空操作，不重复执行销毁
         assertDoesNotThrow(ctx::close);
         assertEquals(List.of("init:first", "init:second", "destroy:second", "destroy:first"), LIFECYCLE_LOG);
     }

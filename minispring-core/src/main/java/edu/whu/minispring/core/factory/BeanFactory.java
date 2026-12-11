@@ -1,7 +1,7 @@
 package edu.whu.minispring.core.factory;
 
 /**
- * Core bean lookup interface implemented by DefaultBeanFactory and decorated by MetricsBeanFactory.
+ * 核心 Bean 查找接口，由 DefaultBeanFactory 实现并由 MetricsBeanFactory 装饰。
  */
 public interface BeanFactory {
     Object getBean(String name);

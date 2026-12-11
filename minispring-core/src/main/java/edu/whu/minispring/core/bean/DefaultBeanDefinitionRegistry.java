@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Default in-memory registry for bean definitions preserving registration order.
+ * 默认内存版 BeanDefinition 注册表，按注册顺序保存元数据且禁止重名覆盖。
  */
 public class DefaultBeanDefinitionRegistry implements BeanDefinitionRegistry {
     private final Map<String, BeanDefinition> definitions = new LinkedHashMap<>();
@@ -19,10 +19,10 @@ public class DefaultBeanDefinitionRegistry implements BeanDefinitionRegistry {
     @Override
     public void registerBeanDefinition(String name, BeanDefinition definition) {
         if (name == null || name.isBlank()) {
-            throw new BeanDefinitionException("Bean name must not be null or blank");
+            throw new BeanDefinitionException("Bean 名称不能为空或空白");
         }
         if (definitions.containsKey(name)) {
-            throw new BeanDefinitionException("Duplicate bean registration for name: '" + name + "'");
+            throw new BeanDefinitionException("重复注册 Bean 名称: '" + name + "'");
         }
         definitions.put(name, definition);
     }
@@ -31,7 +31,7 @@ public class DefaultBeanDefinitionRegistry implements BeanDefinitionRegistry {
     public BeanDefinition getBeanDefinition(String name) {
         BeanDefinition definition = definitions.get(name);
         if (definition == null) {
-            throw new NoSuchBeanDefinitionException("No bean named '" + name + "' is registered");
+            throw new NoSuchBeanDefinitionException("未找到名为 '" + name + "' 的 Bean 定义");
         }
         return definition;
     }
@@ -49,7 +49,7 @@ public class DefaultBeanDefinitionRegistry implements BeanDefinitionRegistry {
     @Override
     public List<String> findBeanNamesForType(Class<?> requiredType) {
         if (requiredType == null) {
-            throw new IllegalArgumentException("Required type must not be null");
+            throw new IllegalArgumentException("目标类型不能为空");
         }
         List<String> matches = new ArrayList<>();
         for (BeanDefinition definition : definitions.values()) {

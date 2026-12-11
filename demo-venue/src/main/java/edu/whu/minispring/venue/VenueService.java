@@ -4,8 +4,7 @@ import edu.whu.minispring.core.annotation.Monitored;
 import edu.whu.minispring.core.annotation.Qualifier;
 
 /**
- * Venue registration service wired by MiniSpring with @Qualifier("emailNotice")
- * and @Monitored AOP enhancement on reserve().
+ * 场地登记核心服务：通过 @Qualifier("emailNotice") 指定邮件通知，并对 reserve() 启用 @Monitored 监控。
  */
 public class VenueService implements VenueOperations {
     private final VenueStore venueStore;

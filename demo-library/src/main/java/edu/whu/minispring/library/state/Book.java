@@ -5,7 +5,7 @@ import edu.whu.minispring.library.model.BookStatus;
 import java.util.Objects;
 
 /**
- * Domain entity delegating state-dependent behavior to its current BookState object.
+ * 图书领域实体，将借阅与归还行为委托给当前持有的 BookState 状态对象。
  */
 public class Book {
     private final String bookId;
@@ -13,9 +13,9 @@ public class Book {
     private BookState state;
 
     public Book(String bookId, String title, BookState initialState) {
-        this.bookId = Objects.requireNonNull(bookId, "bookId must not be null");
-        this.title = Objects.requireNonNull(title, "title must not be null");
-        this.state = Objects.requireNonNull(initialState, "initialState must not be null");
+        this.bookId = Objects.requireNonNull(bookId, "图书编号不能为空");
+        this.title = Objects.requireNonNull(title, "书名不能为空");
+        this.state = Objects.requireNonNull(initialState, "初始状态不能为空");
     }
 
     public static Book available(String bookId, String title) {

@@ -10,8 +10,7 @@ import edu.whu.minispring.library.store.BookCatalog;
 import edu.whu.minispring.library.store.BorrowRecordStore;
 
 /**
- * Concrete Template Method implementation wiring catalog lookup, BorrowPolicyRouter,
- * BorrowRecordStore, and BorrowEventPublisher.
+ * 标准借阅流程实现：接入图书目录、借期策略路由、记录存储器与事件发布器。
  */
 public class StandardBorrowWorkflow extends AbstractBorrowWorkflow {
     private final BookCatalog bookCatalog;

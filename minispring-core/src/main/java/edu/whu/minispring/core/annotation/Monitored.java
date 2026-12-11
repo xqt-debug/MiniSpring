@@ -7,7 +7,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marks a public business implementation method to be enhanced with logging and timing interceptors.
+ * 标注在业务实现类的 public 方法上，使其在经由 JDK 动态代理调用时启用日志与计时拦截。
  */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)

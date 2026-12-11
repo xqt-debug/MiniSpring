@@ -36,12 +36,12 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * End-to-end framework + business integration tests covering T14 (V01-V02) and T18 (L06-L07).
+ * 框架与业务端到端集成测试，覆盖 T14（V01–V02）与 T18（L06–L07）。
  */
 class MiniSpringIntegrationTest {
 
     @Test
-    @DisplayName("T14: Venue registration assembled via MiniSpring verifies V01 & V02")
+    @DisplayName("T14：场地登记在 MiniSpring 中装配运行，验证回执、记录、邮件通知、单例代理与 AOP")
     void t14_venueRegistrationIntegration() {
         TraceRecorder recorder = new TraceRecorder();
         try (MiniApplicationContext ctx = new MiniApplicationContext(recorder)) {
@@ -51,13 +51,13 @@ class MiniSpringIntegrationTest {
             ctx.register("venueService", VenueService.class, ScopeType.SINGLETON);
             ctx.start();
 
-            // V02: two lookups return the exact same singleton JDK proxy
+            // V02：两次获取返回同一单例 JDK 代理
             VenueOperations service1 = ctx.getBean(VenueOperations.class);
             VenueOperations service2 = ctx.getBean(VenueOperations.class);
             assertSame(service1, service2);
             assertTrue(Proxy.isProxyClass(service1.getClass()));
 
-            // V01: A-801, 教学楼201, 小林
+            // V01：登记 A-801 / 教学楼201 / 小林
             String receipt = service1.reserve("A-801", "教学楼201", "小林");
             assertEquals("场地已登记:A-801:教学楼201", receipt);
             assertEquals(1, service1.getRegisteredCount());
@@ -65,7 +65,7 @@ class MiniSpringIntegrationTest {
             VenueStore store = ctx.getBean(VenueStore.class);
             assertEquals(List.of("A-801:教学楼201"), store.getRecords());
 
-            // @Qualifier("emailNotice") routed notification exclusively to EmailNoticeSender
+            // @Qualifier("emailNotice") 仅向邮件通知渠道发送回执
             EmailNoticeSender emailNotice = ctx.getBean("emailNotice", EmailNoticeSender.class);
             CampusNoticeSender campusNotice = ctx.getBean("campusNotice", CampusNoticeSender.class);
             assertEquals(1, emailNotice.getSentRecords().size());
@@ -73,14 +73,14 @@ class MiniSpringIntegrationTest {
             assertEquals(receipt, emailNotice.getSentRecords().get(0).message());
             assertTrue(campusNotice.getSentRecords().isEmpty());
 
-            // AOP interceptors ran for @Monitored reserve() only (not getRegisteredCount())
+            // 仅 @Monitored 的 reserve() 触发拦截器链，getRegisteredCount() 不触发
             assertEquals(List.of("log-enter", "timer-start", "timer-end", "log-exit"), recorder.getEvents());
             assertEquals(new BeanAccessStats(5, 5, 0), ctx.getBeanAccessStats());
         }
     }
 
     @Test
-    @DisplayName("T18: Library borrowing wired with SmsNoticeAdapter in MiniSpring verifies L06 & L07")
+    @DisplayName("T18：不修改 minispring-core 装配图书借阅与短信适配器并执行，验证 AOP 与访问统计")
     void t18_libraryWithSmsAdapterIntegration() {
         TraceRecorder recorder = new TraceRecorder();
         try (MiniApplicationContext ctx = new MiniApplicationContext(recorder)) {
@@ -107,11 +107,11 @@ class MiniSpringIntegrationTest {
             publisher.addListener(noticeListener);
             publisher.addListener(auditListener);
 
-            // L06: retrieve LibraryOperations proxy via container
+            // L06：通过容器获取 LibraryOperations 代理接口
             LibraryOperations library = ctx.getBean(LibraryOperations.class);
             assertTrue(Proxy.isProxyClass(library.getClass()));
 
-            // L07: borrow succeeds, SMS adapter invokes LegacySmsClient.pushText once
+            // L07：切换到短信适配器借阅成功，第三方 pushText 被调用一次
             BorrowRecord record = library.borrowBook(
                     new BorrowRequest("13900008888", BorrowerRole.TEACHER, "BOOK-100"));
             assertEquals(30, record.borrowDays());
@@ -125,7 +125,7 @@ class MiniSpringIntegrationTest {
             assertTrue(smsClient.getPushedMessages().get(0).message().contains("30"));
             assertEquals(1, auditListener.getAuditLogs().size());
 
-            // AOP trace recorded exactly one monitored borrowBook invocation
+            // 验证 AOP 拦截器链轨迹与外部 Bean 访问统计
             assertEquals(List.of("log-enter", "timer-start", "timer-end", "log-exit"), recorder.getEvents());
             assertEquals(1, recorder.getRecordedDurationsNanos().size());
             assertEquals(new BeanAccessStats(6, 6, 0), ctx.getBeanAccessStats());

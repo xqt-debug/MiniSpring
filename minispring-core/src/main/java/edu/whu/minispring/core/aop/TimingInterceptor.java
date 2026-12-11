@@ -1,7 +1,7 @@
 package edu.whu.minispring.core.aop;
 
 /**
- * Inner interceptor measuring method execution time (guaranteed to finish via finally).
+ * 内层耗时拦截器：进入时记录 timer-start，退出时通过 finally 记录耗时与 timer-end。
  */
 public class TimingInterceptor implements MethodInterceptor {
     private final TraceRecorder recorder;
@@ -17,8 +17,7 @@ public class TimingInterceptor implements MethodInterceptor {
         try {
             return invocation.proceed();
         } finally {
-            long elapsed = System.nanoTime() - startNanos;
-            recorder.recordDuration(elapsed);
+            recorder.recordDuration(System.nanoTime() - startNanos);
             recorder.record("timer-end");
         }
     }

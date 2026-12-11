@@ -9,8 +9,7 @@ import edu.whu.minispring.library.store.BorrowRecordStore;
 import edu.whu.minispring.library.workflow.AbstractBorrowWorkflow;
 
 /**
- * Library application service delegating borrow execution to AbstractBorrowWorkflow
- * and monitored via MiniSpring @Monitored AOP proxy.
+ * 图书借阅应用服务：将借阅流程委托给 AbstractBorrowWorkflow，并通过 @Monitored 启用代理监控。
  */
 public class LibraryService implements LibraryOperations {
     private final AbstractBorrowWorkflow borrowWorkflow;

@@ -6,8 +6,8 @@ import java.util.Objects;
 import java.util.function.Supplier;
 
 /**
- * Decorator around BeanFactory that records external getBean success/failure counts
- * without altering core lookup, scope, proxy, or exception semantics.
+ * BeanFactory 访问统计装饰器（装饰器模式）：
+ * 仅统计对外发起的显式 getBean 请求成功与失败次数，不改变核心查找、作用域、代理及异常语义。
  */
 public class MetricsBeanFactory implements BeanFactory {
     private final BeanFactory delegate;
@@ -16,7 +16,7 @@ public class MetricsBeanFactory implements BeanFactory {
     private long failedRequests = 0;
 
     public MetricsBeanFactory(BeanFactory delegate) {
-        this.delegate = Objects.requireNonNull(delegate, "Delegate BeanFactory must not be null");
+        this.delegate = Objects.requireNonNull(delegate, "被装饰的 BeanFactory 不能为空");
     }
 
     @Override
@@ -46,6 +46,7 @@ public class MetricsBeanFactory implements BeanFactory {
         }
     }
 
+    /** 返回只读统计快照，读取快照本身不计入访问次数。 */
     public BeanAccessStats getStats() {
         return new BeanAccessStats(totalRequests, successfulRequests, failedRequests);
     }

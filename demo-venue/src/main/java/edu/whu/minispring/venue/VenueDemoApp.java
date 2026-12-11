@@ -6,7 +6,7 @@ import edu.whu.minispring.core.context.MiniApplicationContext;
 import java.lang.reflect.Proxy;
 
 /**
- * Runnable demo for the campus venue registration application (scenarios V01 & V02).
+ * 校园场地登记演示入口（覆盖验收场景 V01 与 V02）。
  */
 public class VenueDemoApp {
     public static void main(String[] args) {
@@ -24,15 +24,15 @@ public class VenueDemoApp {
             EmailNoticeSender emailNotice = ctx.getBean("emailNotice", EmailNoticeSender.class);
             VenueStore store = ctx.getBean(VenueStore.class);
 
-            System.out.println("=== Venue Registration Demo ===");
-            System.out.println("Receipt: " + receipt);
-            System.out.println("Stored records: " + store.getRecords());
-            System.out.println("Registered count: " + service1.getRegisteredCount());
-            System.out.println("Email notices sent: " + emailNotice.getSentRecords());
-            System.out.println("Same singleton proxy: " + (service1 == service2));
-            System.out.println("Is JDK proxy: " + Proxy.isProxyClass(service1.getClass()));
-            System.out.println("AOP trace: " + ctx.getTraceRecorder().getEvents());
-            System.out.println("Bean access stats: " + ctx.getBeanAccessStats());
+            System.out.println("=== 场地登记演示 ===");
+            System.out.println("返回回执: " + receipt);
+            System.out.println("内存记录: " + store.getRecords());
+            System.out.println("登记总数: " + service1.getRegisteredCount());
+            System.out.println("邮件通知: " + emailNotice.getSentRecords());
+            System.out.println("两次获取为同一单例代理: " + (service1 == service2));
+            System.out.println("是否为 JDK 动态代理: " + Proxy.isProxyClass(service1.getClass()));
+            System.out.println("AOP 拦截轨迹: " + ctx.getTraceRecorder().getEvents());
+            System.out.println("Bean 访问统计: " + ctx.getBeanAccessStats());
         }
     }
 }

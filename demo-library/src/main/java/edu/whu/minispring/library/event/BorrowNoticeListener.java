@@ -3,8 +3,7 @@ package edu.whu.minispring.library.event;
 import edu.whu.minispring.library.notice.NoticeSender;
 
 /**
- * Listener that sends a borrow confirmation notification via NoticeSender
- * (works identically with MockEmailNoticeSender or SmsNoticeAdapter).
+ * 借阅成功通知监听器：仅依赖抽象 NoticeSender，无缝兼容模拟邮件或短信适配器。
  */
 public class BorrowNoticeListener implements BorrowEventListener {
     private final NoticeSender noticeSender;

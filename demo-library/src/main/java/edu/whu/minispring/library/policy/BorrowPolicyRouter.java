@@ -5,7 +5,7 @@ import edu.whu.minispring.library.model.BorrowerRole;
 import java.util.List;
 
 /**
- * Dynamically selects the matching BorrowPolicy strategy for each borrow request.
+ * 借阅策略路由器，根据每次请求的借阅者身份动态选择对应的 BorrowPolicy。
  */
 public class BorrowPolicyRouter {
     private final List<BorrowPolicy> policies;
@@ -20,6 +20,6 @@ public class BorrowPolicyRouter {
                 return policy;
             }
         }
-        throw new IllegalArgumentException("No BorrowPolicy found for role: " + role);
+        throw new IllegalArgumentException("未找到适配该身份的借阅策略: " + role);
     }
 }

@@ -7,7 +7,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marks a public no-arg void method as a bean initialization callback.
+ * 标注在 public 无参 void 方法上，在 Bean 实例化与依赖注入完成后执行初始化回调。
  */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)

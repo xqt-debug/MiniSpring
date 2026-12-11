@@ -3,7 +3,7 @@ package edu.whu.minispring.library.state;
 import edu.whu.minispring.library.model.BookStatus;
 
 /**
- * MAINTENANCE state: rejects both borrowing and returning.
+ * 维修中状态（MAINTENANCE）：同时拒绝借阅与归还操作。
  */
 public final class MaintenanceState implements BookState {
     public static final MaintenanceState INSTANCE = new MaintenanceState();
@@ -18,11 +18,11 @@ public final class MaintenanceState implements BookState {
 
     @Override
     public void borrow(Book book) {
-        throw new IllegalStateException("Book '" + book.getBookId() + "' is under MAINTENANCE and cannot be borrowed");
+        throw new IllegalStateException("图书 '" + book.getBookId() + "' 正在维修中，无法借阅");
     }
 
     @Override
     public void returnBook(Book book) {
-        throw new IllegalStateException("Book '" + book.getBookId() + "' is under MAINTENANCE and cannot be returned");
+        throw new IllegalStateException("图书 '" + book.getBookId() + "' 正在维修中，无法归还");
     }
 }

@@ -1,11 +1,10 @@
 package edu.whu.minispring.library.notice;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /**
- * In-memory mock email notification sender for library borrow events.
+ * 模拟邮件通知实现，将发送内容记录在内存中便于测试核对。
  */
 public class MockEmailNoticeSender implements NoticeSender {
     private final List<SentNotice> sentNotices = new ArrayList<>();
@@ -19,6 +18,6 @@ public class MockEmailNoticeSender implements NoticeSender {
     }
 
     public List<SentNotice> getSentNotices() {
-        return Collections.unmodifiableList(new ArrayList<>(sentNotices));
+        return List.copyOf(sentNotices);
     }
 }

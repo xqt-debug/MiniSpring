@@ -3,7 +3,7 @@ package edu.whu.minispring.library.state;
 import edu.whu.minispring.library.model.BookStatus;
 
 /**
- * BORROWED state: rejects duplicate borrowing, allows returning (transitions to AVAILABLE).
+ * 已借出状态（BORROWED）：拒绝重复借阅，允许归还（恢复为 AVAILABLE）。
  */
 public final class BorrowedState implements BookState {
     public static final BorrowedState INSTANCE = new BorrowedState();
@@ -18,7 +18,7 @@ public final class BorrowedState implements BookState {
 
     @Override
     public void borrow(Book book) {
-        throw new IllegalStateException("Book '" + book.getBookId() + "' is already BORROWED");
+        throw new IllegalStateException("图书 '" + book.getBookId() + "' 已借出，无法重复借阅");
     }
 
     @Override

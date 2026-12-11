@@ -1,8 +1,7 @@
 package edu.whu.minispring.core.exception;
 
 /**
- * Thrown when the resolved bean instance cannot be assigned to the requested type
- * (e.g., requesting a JDK-proxied bean by its concrete implementation class).
+ * 获取到的 Bean 实例无法转换为目标类型时抛出（例如按具体实现类请求已包装的 JDK 动态代理）。
  */
 public class BeanTypeMismatchException extends MiniSpringException {
     public BeanTypeMismatchException(String message) {

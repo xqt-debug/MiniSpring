@@ -3,7 +3,7 @@ package edu.whu.minispring.venue;
 import java.util.List;
 
 /**
- * Notification abstraction for venue registration receipts.
+ * 场地登记回执通知接口。
  */
 public interface NoticeSender {
     void send(String recipient, String message);

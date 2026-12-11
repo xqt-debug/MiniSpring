@@ -5,9 +5,9 @@ import edu.whu.minispring.library.model.BorrowRequest;
 import edu.whu.minispring.library.state.Book;
 
 /**
- * GoF Template Method base class defining the invariant borrow skeleton while delegating
- * customizable steps (lookup, validation, period calculation, persistence, post-commit event)
- * to concrete subclasses.
+ * 借阅流程抽象模板类（模板方法模式）：
+ * 固定“查书 -> 校验 -> 算借期 -> 状态变更 -> 保存记录 -> 发布事件”主骨架，
+ * 具体步骤交由子类实现或覆写。
  */
 public abstract class AbstractBorrowWorkflow {
 
@@ -27,7 +27,7 @@ public abstract class AbstractBorrowWorkflow {
 
     protected void validateRequest(BorrowRequest request, Book book) {
         if (request.borrowerId().isBlank()) {
-            throw new IllegalArgumentException("Borrower ID must not be blank");
+            throw new IllegalArgumentException("借阅者标识不能为空白");
         }
     }
 
