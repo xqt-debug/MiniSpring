@@ -38,6 +38,7 @@ mvn clean verify
 ```
 
 `mvn clean verify` 会自动编译全部 4 个子模块并执行 `minispring-tests` 中的全部 23 项 JUnit 5 测试：
+
 - `MiniSpringCoreTest`（T01–T08）：注册查找、singleton/prototype、构造器 DI、`@Qualifier`、循环依赖检测与状态复位、`@Init`/`@Destroy` 逆序销毁与幂等 `close()`
 - `MiniSpringAopAndMetricsTest`（T09–T13）：`@Monitored` 拦截器链顺序、异常原样传播与 `finally` 执行、代理注入与具体类获取失败、`MetricsBeanFactory` 外部统计与内部递归不重复计数
 - `MiniSpringExceptionTest`（E01–E05）：重复注册、缺失 Bean、多 public 构造器、容器状态非法调用、无接口类标注 `@Monitored`
@@ -51,11 +52,13 @@ mvn clean verify
 ### 4.1 场地登记系统演示（demo-venue）
 
 Windows（PowerShell / CMD）：
+
 ```powershell
-java -Dfile.encoding=UTF-8 -cp "minispring-core/target/classes;demo-venue/target/classes" edu.whu.minispring.venue.VenueDemoApp
+java "-Dfile.encoding=UTF-8" -cp "minispring-core/target/classes;demo-venue/target/classes" edu.whu.minispring.venue.VenueDemoApp
 ```
 
 Linux / macOS：
+
 ```bash
 java -Dfile.encoding=UTF-8 -cp "minispring-core/target/classes:demo-venue/target/classes" edu.whu.minispring.venue.VenueDemoApp
 ```
@@ -63,11 +66,13 @@ java -Dfile.encoding=UTF-8 -cp "minispring-core/target/classes:demo-venue/target
 ### 4.2 图书借阅系统演示（demo-library）
 
 Windows（PowerShell / CMD）：
+
 ```powershell
-java -Dfile.encoding=UTF-8 -cp "minispring-core/target/classes;demo-library/target/classes" edu.whu.minispring.library.LibraryDemoApp
+java "-Dfile.encoding=UTF-8" -cp "minispring-core/target/classes;demo-library/target/classes" edu.whu.minispring.library.LibraryDemoApp
 ```
 
 Linux / macOS：
+
 ```bash
 java -Dfile.encoding=UTF-8 -cp "minispring-core/target/classes:demo-library/target/classes" edu.whu.minispring.library.LibraryDemoApp
 ```
