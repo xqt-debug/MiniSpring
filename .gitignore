@@ -34,9 +34,3 @@ target/
 # Office temporary lock files
 ~$*
 
-# Local workspace data (not uploaded)
-.workbuddy/
-
-# Local interface contract draft (not uploaded)
-/docs/接口契约.md
-
